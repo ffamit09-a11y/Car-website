@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background:#111;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .box {
+      background:#222;
+      padding:20px;
+      border-radius:10px;
+      width:300px;
+      text-align:center;
+    }
+
+    input {
+      width:100%;
+      padding:10px;
+      margin:10px 0;
+      border:none;
+      border-radius:6px;
+    }
+
+    button {
+      padding:10px;
+      width:100%;
+      background:#e53935;
+      color:white;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+    }
+
+    .admin {
+      display:none;
+      text-align:left;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h2>Admin Login </h2>
+  <input type="password" id="pass" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="box admin" id="adminPanel">
+  <h2>Admin Panel </h2>
+
+  <input id="name" placeholder="Car Name">
+  <input id="price" placeholder="Price">
+  <input id="km" placeholder="KM Driven">
+  <input id="trans" placeholder="Transmission">
+  <input id="fuel" placeholder="Fuel (Petrol/Diesel)">
+  <input id="images" placeholder="Image URLs (comma separated max 20)">
+
+  <button onclick="addCar()">Add Car</button>
+
+  <h3>Car List</h3>
+  <div id="list"></div>
+</div>
+
+<script>
+
+//  PASSWORD (ahi change kari sakis)
+const ADMIN_PASSWORD = "1234";
+
+function login(){
+  let input = document.getElementById("pass").value;
+
+  if(input === ADMIN_PASSWORD){
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    loadCars();
+  } else {
+    alert("Wrong Password ");
+  }
+}
+
+// STORAGE
+let cars = JSON.parse(localStorage.getItem("cars")) || [];
+
+function addCar(){
+  let images = document.getElementById("images").value.split(",");
+
+  if(images.length > 20){
+    alert("Max 20 images allowed!");
+    return;
+  }
+
+  let car = {
+    name: document.getElementById("name").value,
+    price: document.getElementById("price").value,
+    km: document.getElementById("km").value,
+    transmission: document.getElementById("trans").value,
+    fuel: document.getElementById("fuel").value,
+    images: images
+  };
+
+  cars.push(car);
+  localStorage.setItem("cars", JSON.stringify(cars));
+
+  alert("Car Added ");
+  loadCars();
+}
+
+function del(i){
+  cars.splice(i,1);
+  localStorage.setItem("cars", JSON.stringify(cars));
+  loadCars();
+}
+
+function loadCars(){
+  let html="";
+  cars.forEach((c,i)=>{
+    html+=`
+    <p>${c.name} - ${c.price}
+    <button onclick="del(${i})">Delete</button></p>`;
+  });
+  document.getElementById("list").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>

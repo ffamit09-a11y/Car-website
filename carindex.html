@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DriveX Motors</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background:#f7f7f7;
+      color:#111;
+    }
+
+    /* HEADER */
+    header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:15px 20px;
+      background:#000;
+      color:white;
+      position:sticky;
+      top:0;
+      z-index:1000;
+    }
+
+    .logo {
+      font-size:20px;
+      font-weight:bold;
+      letter-spacing:1px;
+    }
+
+    .btn {
+      background:#e53935;
+      color:white;
+      border:none;
+      padding:8px 14px;
+      border-radius:8px;
+      cursor:pointer;
+      margin-left:10px;
+    }
+
+    /* HERO */
+    .hero {
+      padding:25px 20px;
+      background:white;
+    }
+
+    .hero h1 {
+      font-size:26px;
+      margin-bottom:8px;
+    }
+
+    .hero p {
+      color:#555;
+    }
+
+    .search-box {
+      margin-top:15px;
+      display:flex;
+      gap:10px;
+    }
+
+    .search-box input {
+      flex:1;
+      padding:12px;
+      border-radius:8px;
+      border:1px solid #ddd;
+    }
+
+    /* CAR GRID */
+    .cars {
+      padding:20px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:20px;
+    }
+
+    .card {
+      background:white;
+      border-radius:15px;
+      overflow:hidden;
+      box-shadow:0 8px 20px rgba(0,0,0,0.08);
+      transition:0.3s;
+    }
+
+    .card:hover {
+      transform:translateY(-6px);
+      box-shadow:0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .card img {
+      width:100%;
+      height:200px;
+      object-fit:cover;
+    }
+
+    .card-body {
+      padding:15px;
+    }
+
+    .title {
+      font-weight:600;
+      font-size:16px;
+      margin-bottom:6px;
+    }
+
+    .car-specs {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:8px 0;
+    }
+
+    .spec {
+      background:#f1f1f1;
+      padding:5px 10px;
+      border-radius:20px;
+      font-size:12px;
+      color:#555;
+    }
+
+    .price {
+      font-size:20px;
+      font-weight:bold;
+      margin-top:8px;
+    }
+
+    /* FOOTER */
+    footer {
+      background:#111;
+      color:white;
+      padding:25px;
+      margin-top:20px;
+    }
+
+    footer p {
+      color:#bbb;
+      margin:5px 0;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DRIVEX MOTORS</div>
+  <div>
+    <button class="btn" onclick="contact()">Buy</button>
+    <button class="btn" onclick="contact()">Sell</button>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Find Your Perfect Car</h1>
+  <p>Premium verified cars with best deals and trust.</p>
+
+  <div class="search-box">
+    <input type="text" id="search" placeholder="Search cars..." onkeyup="filterCars()">
+    <button class="btn">Search</button>
+  </div>
+</div>
+
+<div class="cars" id="carList"></div>
+
+<footer>
+  <h3>Contact</h3>
+  <p> +91 9876543210</p>
+  <p> email@gmail.com</p>
+
+ 
+
+  <h3>Brands</h3>
+  <p>Tata | Mahindra | Maruti | Audi | Hyundai</p>
+</footer>
+
+<script>
+let cars = JSON.parse(localStorage.getItem("cars")) || [];
+let filtered = cars;
+
+function contact(){
+  alert("Call/WhatsApp: 9876543210");
+}
+
+function showCars(list){
+  let html="";
+  list.forEach((car,i)=>{
+    html+=`
+    <div class="card">
+      <img src="${car.images[0]}">
+      <div class="card-body">
+
+        <div class="title">${car.name}</div>
+
+        <div class="car-specs">
+          <div class="spec">${car.km} KM</div>
+          <div class="spec">${car.transmission}</div>
+          <div class="spec">${car.fuel || "Petrol"}</div>
+        </div>
+
+        <div class="price"> ${car.price}</div>
+
+        <button class="btn" onclick="viewCar(${i})">
+          View Details
+        </button>
+
+      </div>
+    </div>`;
+  });
+  document.getElementById("carList").innerHTML=html;
+}
+
+function filterCars(){
+  let val = document.getElementById("search").value.toLowerCase();
+  let data = cars.filter(c => c.name.toLowerCase().includes(val));
+  showCars(data);
+}
+
+function viewCar(i){
+  let car = cars[i];
+
+  document.body.innerHTML = `
+  <div style="background:white;min-height:100vh;">
+
+    <!-- IMAGE SLIDER -->
+    <div style="overflow:hidden; position:relative;">
+      <div id="slider" style="display:flex; transition:0.4s;">
+        ${car.images.map(img => `<img src="${img}" style="width:100%;flex-shrink:0;">`).join("")}
+      </div>
+
+      <button onclick="prev()" style="position:absolute;left:10px;top:45%;background:black;color:white;"></button>
+      <button onclick="next()" style="position:absolute;right:10px;top:45%;background:black;color:white;"></button>
+    </div>
+
+    <!-- DETAILS -->
+    <div style="padding:20px;">
+      <h2>${car.name}</h2>
+      <p style="font-size:20px;font-weight:bold;"> ${car.price}</p>
+      <p>${car.km} KM • ${car.transmission} • ${car.fuel || "Petrol"}</p>
+
+      <p style="color:#555;margin-top:10px;">
+        This vehicle is fully inspected and in excellent condition.
+        Smooth driving experience, perfect for daily and long use.
+      </p>
+
+      <button onclick="contact()" style="width:100%;padding:12px;background:#e53935;color:white;border:none;border-radius:10px;margin-top:15px;">
+        Contact Seller
+      </button>
+
+      <br><br>
+      <button onclick="location.reload()"> Back</button>
+    </div>
+
+  </div>
+  `;
+
+  window.slide = 0;
+}
+
+function next(){
+  let slider = document.getElementById("slider");
+  let total = slider.children.length;
+  slide = (slide + 1) % total;
+  slider.style.transform = `translateX(-${slide * 100}%)`;
+}
+
+function prev(){
+  let slider = document.getElementById("slider");
+  let total = slider.children.length;
+  slide = (slide - 1 + total) % total;
+  slider.style.transform = `translateX(-${slide * 100}%)`;
+}
+
+showCars(cars);
+</script>
+
+</body>
+</html>
